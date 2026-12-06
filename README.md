@@ -70,7 +70,7 @@ scripts/            genera referencias y lee códigos con OpenCV
 
 ## Correr en local
 
-Requiere Node 20 o más reciente. No hay nada que instalar para la página ni para las pruebas.
+Requiere Node 22 o más reciente. No hay nada que instalar para la página ni para las pruebas.
 
 ```bash
 npm test          # 18 pruebas
