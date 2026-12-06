@@ -1,0 +1,15 @@
+{
+  "name": "qr-permanente",
+  "version": "1.0.0",
+  "description": "Convierte cualquier enlace en un código QR que no caduca. Todo corre en el navegador.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "serve": "python -m http.server 8000 --directory web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
