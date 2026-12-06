@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Código QR para cualquier enlace</title>
+  <meta name="description" content="Convierte un enlace en código QR que no caduca. El enlace va escrito dentro del código y todo se genera en tu navegador. Descarga en PNG o SVG.">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1d1f'/%3E%3Cpath fill='white' d='M7 7h8v8H7zm2 2v4h4V9zm8-2h8v8h-8zm2 2v4h4V9zM7 17h8v8H7zm2 2v4h4v-4zm8-2h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="saltar" href="#enlace">Saltar al campo del enlace</a>
+
+  <header class="barra">
+    <div class="barra__dentro">
+      <span class="marca">QR permanente</span>
+      <nav aria-label="Secciones">
+        <a href="#por-que">Por qué no caduca</a>
+        <a href="https://github.com/oswa900/qr-permanente">Código</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="titulo">
+      <h1>Código QR para cualquier enlace</h1>
+      <p>El enlace queda escrito dentro del código: no pasa por ningún servidor y no caduca.</p>
+    </div>
+
+    <div class="generador">
+      <div class="entrada">
+        <label for="enlace" class="etiqueta">Enlace</label>
+        <div class="campo-enlace">
+          <input id="enlace" type="text" inputmode="url" autocomplete="url" autocapitalize="off"
+                 autocorrect="off" spellcheck="false" placeholder="https://" aria-describedby="nota-enlace">
+          <button type="button" id="limpiar" class="limpiar" aria-label="Borrar el enlace" hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M6.5 6.5l7 7m0-7l-7 7"/></svg>
+          </button>
+        </div>
+        <p id="nota-enlace" class="nota" aria-live="polite">También sirve con correos (mailto:), teléfonos (tel:) o cualquier texto.</p>
+      </div>
+
+      <section class="vista" aria-label="Vista previa">
+        <div class="vista__lienzo" id="lienzo">
+          <div class="vacio" id="vacio">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 8h18v18H8zm5 5v8h8v-8zm25-5h18v18H38zm5 5v8h8v-8zM8 38h18v18H8zm5 5v8h8v-8zm25-5h7v7h-7zm11 0h7v7h-7zm-11 11h7v7h-7zm11 0h7v7h-7z"/></svg>
+            <p>Escribe o pega un enlace para ver su código.</p>
+          </div>
+        </div>
+        <dl class="ficha" id="ficha" hidden>
+          <div><dt>Tamaño</dt><dd id="ficha-modulos"></dd></div>
+          <div><dt>Contenido</dt><dd id="ficha-bytes"></dd></div>
+          <div><dt>Resiste daños</dt><dd id="ficha-dano"></dd></div>
+        </dl>
+        <div class="acciones">
+          <button type="button" class="boton" id="descargar-png" disabled>Descargar PNG</button>
+          <div class="acciones__secundarias">
+            <button type="button" class="boton boton--gris" id="descargar-svg" disabled>Descargar SVG</button>
+            <button type="button" class="boton boton--gris" id="copiar" disabled hidden>Copiar imagen</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="opciones">
+        <h2 class="grupo__titulo" id="titulo-codigo">Código</h2>
+        <div class="grupo" role="group" aria-labelledby="titulo-codigo">
+          <div class="fila fila--columna">
+            <span class="fila__texto" id="etiqueta-nivel">Corrección de errores</span>
+            <div class="selector" role="radiogroup" aria-labelledby="etiqueta-nivel" id="nivel">
+              <button type="button" role="radio" aria-checked="false" data-valor="L">Baja</button>
+              <button type="button" role="radio" aria-checked="true" data-valor="M">Media</button>
+              <button type="button" role="radio" aria-checked="false" data-valor="Q">Alta</button>
+              <button type="button" role="radio" aria-checked="false" data-valor="H">Máxima</button>
+            </div>
+          </div>
+          <label class="fila" for="frente">
+            <span class="fila__texto">Color del código</span>
+            <span class="pozo"><input type="color" id="frente" value="#000000"></span>
+          </label>
+          <label class="fila" for="fondo">
+            <span class="fila__texto">Fondo</span>
+            <span class="pozo"><input type="color" id="fondo" value="#ffffff"></span>
+          </label>
+          <label class="fila" for="margen">
+            <span class="fila__texto">Margen alrededor<small>Los 4 módulos que pide la norma para que la cámara encuentre el código.</small></span>
+            <input type="checkbox" role="switch" id="margen" class="interruptor" checked>
+          </label>
+        </div>
+        <p class="grupo__pie" id="pie-codigo">
+          Media resiste hasta 15 % de daño y sirve para casi todo. Más corrección hace el código más
+          denso; úsala si se va a imprimir en algo que se raya o se moja.
+        </p>
+        <p class="alerta" id="alerta-color" role="status" hidden></p>
+        <button type="button" class="enlace-boton" id="restablecer" hidden>Restablecer colores</button>
+
+        <h2 class="grupo__titulo" id="titulo-png">Imagen PNG</h2>
+        <div class="grupo" role="group" aria-labelledby="titulo-png">
+          <div class="fila fila--columna">
+            <span class="fila__texto" id="etiqueta-pixeles">Tamaño</span>
+            <div class="selector" role="radiogroup" aria-labelledby="etiqueta-pixeles" id="pixeles">
+              <button type="button" role="radio" aria-checked="false" data-valor="512">Chico</button>
+              <button type="button" role="radio" aria-checked="true" data-valor="1024">Mediano</button>
+              <button type="button" role="radio" aria-checked="false" data-valor="2048">Grande</button>
+            </div>
+          </div>
+        </div>
+        <p class="grupo__pie" id="pie-png">Para imprimir, el SVG se ve nítido a cualquier tamaño.</p>
+      </div>
+    </div>
+
+    <section id="por-que" class="por-que" aria-labelledby="por-que-titulo">
+      <h2 id="por-que-titulo">Por qué este código no caduca</h2>
+      <div class="por-que__cuerpo">
+        <div>
+          <h3>El enlace va dentro del código</h3>
+          <p>
+            Muchos generadores crean un QR “dinámico”: el código apunta a un enlace corto de su
+            empresa, que redirige al tuyo. Si cancelas la suscripción o la empresa cierra, el código
+            deja de funcionar. Aquí el código contiene tu enlace tal cual.
+          </p>
+        </div>
+        <div>
+          <h3>Nada sale de tu navegador</h3>
+          <p>
+            El código se calcula en esta página, sin cuentas ni servidores. No hay registro de
+            cuántas veces se escanea ni de quién lo escanea.
+          </p>
+        </div>
+        <div>
+          <h3>Funciona mientras exista la página</h3>
+          <p>
+            Lo único que puede romperlo es que el enlace deje de existir. Si crees que la dirección
+            va a cambiar, apunta el código a una página tuya que puedas actualizar.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>
+      Codificador propio según ISO/IEC 18004, comprobado contra qrcodegen y leído con OpenCV.
+      Hecho por Jesús Oswaldo Muñiz Martínez.
+      <a href="https://github.com/oswa900/qr-permanente">Ver el código en GitHub</a>
+    </p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
